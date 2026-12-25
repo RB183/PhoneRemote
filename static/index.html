@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#11151c">
+<title>PhoneRemote</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#11151c;color:#e8edf5;font:15px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button{background:#232b38;color:inherit;border:0;border-radius:10px;font:inherit;min-height:46px;padding:4px;touch-action:manipulation}
+button:active,button.on{background:#3b82f6}
+input,textarea{user-select:text;width:100%;background:#1a202b;color:inherit;border:1px solid #333d4d;border-radius:10px;padding:12px;font:inherit}
+header{display:flex;gap:8px;align-items:center;padding:6px 10px}header b{flex:1}header button{min-height:34px;padding:4px 12px}
+#dot{width:10px;height:10px;border-radius:5px;background:#ef4444}#dot.ok{background:#22c55e}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}nav button{min-height:40px;font-size:13px}
+main{flex:1;min-height:0;padding:0 8px}
+.page{display:none;height:100%;overflow-y:auto;flex-direction:column;gap:8px}.page.show{display:flex}
+.g{display:grid;gap:6px;grid-template-columns:repeat(var(--c,3),1fr);flex:none}
+.page>*{flex-shrink:0}#pad{flex-shrink:1!important}
+h3{font-size:12px;color:#8b98ad;text-transform:uppercase;margin-top:6px}
+#pad{flex:1;min-height:180px;border-radius:16px;background:#1a202b;touch-action:none;display:flex;align-items:center;justify-content:center;text-align:center;color:#66738a;font-size:13px;line-height:1.8}
+#screen{width:100%;border-radius:8px;background:#000;touch-action:manipulation;min-height:120px}
+.game button{touch-action:none;min-height:64px;font-size:18px}
+#login{position:fixed;inset:0;background:#11151c;display:flex;flex-direction:column;gap:12px;justify-content:center;padding:32px;z-index:9}
+#login.hide{display:none}#toast{position:fixed;bottom:12px;left:12px;right:12px;background:#b45309;padding:10px;border-radius:10px;display:none;z-index:10}
+</style></head><body>
+<div id="login"><h2>PhoneRemote</h2><p>Enter the PIN shown on your computer.</p>
+<input id="pin" inputmode="numeric" autocomplete="off" placeholder="6-digit PIN"><button id="go">Connect</button><p id="msg"></p></div>
+<header><div id="dot"></div><b>PhoneRemote</b><button id="full">Full screen</button></header>
+<main>
+<section class="page show" id="mouse">
+  <div id="pad">1-finger tap: click<br>2-finger tap: right click &middot; 3-finger tap: middle<br>2-finger drag: scroll &middot; pinch: zoom<br>Tap, then touch and drag: drag / select<br>3 fingers up: all windows &middot; down: desktop<br>3 fingers sideways: switch window</div>
+  <div class="g"><button data-click="left">Left</button><button data-click="middle">Middle</button><button data-click="right">Right</button></div>
+  <label>Speed <input type="range" id="speed" min="0.5" max="4" step="0.1" value="1.6"></label>
+</section>
+<section class="page" id="keys">
+  <textarea id="type" rows="3" placeholder="Tap here and type. Text appears on the computer." autocapitalize="off"></textarea>
+  <h3>Hold for next key</h3><div class="g" style="--c:4"><button data-mod="ctrl">Ctrl</button><button data-mod="alt">Alt</button><button data-mod="shift">Shift</button><button data-mod="win">Win</button></div>
+  <div class="g" style="--c:4" id="special"></div>
+  <h3>Shortcuts</h3><div class="g" id="shortcuts"></div>
+  <h3>Function keys</h3><div class="g" style="--c:6" id="fkeys"></div>
+  <h3>Number pad</h3><div class="g" style="--c:4" id="numpad"></div>
+</section>
+<section class="page" id="media">
+  <h3>Sound</h3><div class="g"><button data-k="voldown" data-repeat>Volume &minus;</button><button data-k="mute">Mute</button><button data-k="volup" data-repeat>Volume +</button></div>
+  <h3>Playback</h3><div class="g"><button data-k="prev">Previous</button><button data-k="playpause">Play / Pause</button><button data-k="next">Next</button></div>
+  <div class="g"><button data-k="left">&#9664; Seek</button><button data-k="f">Full screen (F)</button><button data-k="right">Seek &#9654;</button></div>
+  <h3>Presentation</h3><div class="g"><button data-k="f5">Start show</button><button data-k="shift+f5">From current</button><button data-k="esc">End show</button>
+  <button data-k="home">First</button><button data-k="b">Black screen</button><button data-k="end">Last</button></div>
+  <div class="g" style="--c:2"><button data-k="pageup" style="min-height:90px">&#9664; Slide</button><button data-k="pagedown" style="min-height:90px">Slide &#9654;</button></div>
+</section>
+<section class="page" id="tabs">
+  <h3>Browser tabs</h3><div class="g"><button data-k="ctrl+shift+tab">&#9664; Tab</button><button data-k="ctrl+t">New tab</button><button data-k="ctrl+tab">Tab &#9654;</button>
+  <button data-k="ctrl+w">Close tab</button><button data-k="ctrl+shift+t">Reopen</button><button data-k="ctrl+l">Address bar</button>
+  <button data-k="alt+left">Back</button><button data-k="f5">Reload</button><button data-k="alt+right">Forward</button></div>
+  <div class="g" style="--c:8" id="tabnums"></div>
+  <h3>Windows</h3><div class="g"><button data-k="alt+tab">Last window</button><button data-k="win+tab">All windows</button><button data-k="win+d">Desktop</button>
+  <button data-k="win+left">Snap left</button><button data-k="win+up">Maximise</button><button data-k="win+right">Snap right</button>
+  <button data-k="win+ctrl+left">&#9664; Desktop</button><button data-k="alt+f4">Close app</button><button data-k="win+ctrl+right">Desktop &#9654;</button></div>
+</section>
+<section class="page" id="open">
+  <h3>Website or search</h3><input id="url" placeholder="youtube.com or any search"><button id="openurl">Open in browser</button>
+  <h3>Apps (Windows)</h3><div class="g" id="apps"></div>
+  <h3>Any app, file or folder</h3><input id="target" placeholder="vlc, or C:\Users\you\Videos" autocapitalize="off">
+  <div class="g" style="--c:2"><button id="opentarget">Open</button><button id="save">Save as button</button></div>
+  <div class="g" id="saved"></div><button id="clear">Remove saved buttons</button>
+</section>
+<section class="page" id="game">
+  <h3>Game pad (sends keyboard keys)</h3>
+  <div class="g game"><button data-hold="q">Q</button><button data-hold="w">W</button><button data-hold="e">E</button>
+  <button data-hold="a">A</button><button data-hold="s">S</button><button data-hold="d">D</button></div>
+  <div class="g game"><button data-hold="shift">Shift</button><button data-hold="up">&#9650;</button><button data-hold="r">R</button>
+  <button data-hold="left">&#9664;</button><button data-hold="down">&#9660;</button><button data-hold="right">&#9654;</button></div>
+  <div class="g game"><button data-hold="ctrl">Ctrl</button><button data-hold="space">Jump</button><button data-hold="enter">Enter</button></div>
+</section>
+<section class="page" id="view">
+  <div class="g" style="--c:2"><button id="live">Start screen view</button><button id="rclick">Tap = left click</button></div>
+  <img id="screen" alt="Computer screen appears here">
+</section>
+<section class="page" id="more">
+  <h3>Send files to computer</h3><input type="file" id="files" multiple><p id="up"></p>
+  <h3>Power (Windows)</h3><div class="g" style="--c:2"><button data-power="lock">Lock</button><button data-power="sleep">Sleep</button>
+  <button data-power="shutdown">Shut down (30 s)</button><button data-power="cancel">Cancel shutdown</button></div>
+</section>
+</main>
+<nav id="nav"></nav><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ws,ready=false,pin=store.get('pin',''),mods=new Set(),live=false,right=false;
+const send=m=>{if(ready)ws.send(JSON.stringify(m))};
+const buzz=()=>navigator.vibrate&&navigator.vibrate(12);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',3000)}
+function connect(){
+  if(ws){ws.onclose=null;ws.close()}
+  ws=new WebSocket(`ws://${location.host}/ws`);ws.binaryType='blob';
+  ws.onopen=()=>ws.send(JSON.stringify({t:'auth',pin}));
+  ws.onmessage=e=>{
+    if(typeof e.data!=='string'){const img=$('#screen');URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(e.data);
+      if(live)setTimeout(frame,120);return}
+    const m=JSON.parse(e.data);
+    if(m.t==='auth'){ready=m.ok;$('#dot').className=m.ok?'ok':'';$('#login').classList.toggle('hide',m.ok);
+      if(m.ok){store.set('pin',pin);if(live)frame()}else{pin='';$('#msg').textContent='Wrong PIN. After 5 tries, wait 1 minute.'}}
+    if(m.t==='error')toast(m.msg)};
+  ws.onclose=()=>{ready=false;$('#dot').className='';if(pin)setTimeout(connect,1500)};
+}
+$('#go').onclick=()=>{pin=$('#pin').value.trim();connect()};
+if(pin)connect();
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+
+// pages
+const pages=[['mouse','Mouse'],['keys','Keyboard'],['media','Sound & slides'],['tabs','Tabs'],['open','Open'],['game','Game'],['view','Screen'],['more','More']];
+for(const [id,name] of pages){const b=document.createElement('button');b.textContent=name;b.dataset.page=id;
+  b.onclick=()=>{$$('.page').forEach(p=>p.classList.toggle('show',p.id===id));$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+    if(id!=='view')setLive(false)};$('#nav').append(b)}
+$('#nav button').classList.add('on');
+
+// generated buttons
+function add(box,label,keys){const b=document.createElement('button');b.textContent=label;b.dataset.k=keys;$(box).append(b)}
+[['Esc','esc'],['Tab','tab'],['⌫','backspace'],['Del','delete'],['Home','home'],['▲','up'],['End','end'],['Enter','enter'],['PgUp','pageup'],['◀','left'],['▼','down'],['▶','right'],['PgDn','pagedown'],['Space','space'],['PrtSc','printscreen'],['Caps','caps_lock']].forEach(x=>add('#special',...x));
+[['Copy','ctrl+c'],['Paste','ctrl+v'],['Cut','ctrl+x'],['Undo','ctrl+z'],['Redo','ctrl+y'],['Select all','ctrl+a'],['Save','ctrl+s'],['Find','ctrl+f'],['Task Mgr','ctrl+shift+esc']].forEach(x=>add('#shortcuts',...x));
+for(let i=1;i<=12;i++)add('#fkeys','F'+i,'f'+i);
+for(let i=1;i<=8;i++)add('#tabnums',i,'ctrl+'+i);
+'789/456*123-0.=+'.split('').forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{send({t:'text',s:c});buzz()};$('#numpad').append(b)});
+
+// key buttons
+function press(spec){const keys=[...mods,...spec.split('+')];send({t:'key',keys});clearMods();buzz()}
+function clearMods(){mods.clear();$$('[data-mod]').forEach(b=>b.classList.remove('on'))}
+$$('[data-mod]').forEach(b=>b.onclick=()=>{const m=b.dataset.mod;mods.has(m)?mods.delete(m):mods.add(m);b.classList.toggle('on')});
+$$('[data-k]').forEach(b=>{
+  if(!('repeat' in b.dataset)){b.onclick=()=>press(b.dataset.k);return}
+  let t,i;const stop=()=>{clearTimeout(t);clearInterval(i)};
+  b.onpointerdown=()=>{stop();press(b.dataset.k);t=setTimeout(()=>i=setInterval(()=>press(b.dataset.k),120),400)};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=stop;b.oncontextmenu=e=>e.preventDefault()});
+$$('[data-click]').forEach(b=>b.onclick=()=>{send({t:'click',b:b.dataset.click});buzz()});
+$$('[data-hold]').forEach(b=>{
+  const set=d=>e=>{e.preventDefault();b.classList.toggle('on',d);send({t:'hold',key:b.dataset.hold,down:d});if(d)buzz()};
+  b.addEventListener('touchstart',set(true),{passive:false});b.addEventListener('touchend',set(false));b.addEventListener('touchcancel',set(false));
+  b.oncontextmenu=e=>e.preventDefault()});
+
+// live typing: send only what changed, so autocorrect works too
+const box=$('#type');let last='';
+box.addEventListener('input',()=>{
+  const now=Array.from(box.value),old=Array.from(last);let i=0;while(i<now.length&&i<old.length&&now[i]===old[i])i++;
+  const added=now.slice(i).join('');
+  if(mods.size&&added.length===1&&i===old.length){press(added.toLowerCase());box.value=last;return}
+  for(let n=i;n<old.length;n++)send({t:'key',keys:['backspace']});
+  if(added)send({t:'text',s:added});
+  last=box.value;if(last.endsWith('\n')||last.length>500){box.value=last=''}});
+box.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!box.value)send({t:'key',keys:['backspace']})});
+
+// touchpad gestures
+const pad=$('#pad');let g=null,lastTap=0;
+const centre=t=>{let x=0,y=0;for(const p of t){x+=p.clientX;y+=p.clientY}return{x:x/t.length,y:y/t.length}};
+const spread=t=>t.length<2?0:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+function rebase(t){g.p=centre(t);g.start=g.p;g.d=g.d0=spread(t)}
+pad.addEventListener('touchstart',e=>{e.preventDefault();const t=e.targetTouches;
+  if(!g)g={t0:Date.now(),max:0,moved:false,mode:null,ax:0,ay:0,sx:0,sy:0,z:0,drag:false,alt:false,done:false,canDrag:Date.now()-lastTap<300};
+  g.max=Math.max(g.max,t.length);rebase(t)},{passive:false});
+pad.addEventListener('touchmove',e=>{e.preventDefault();if(!g)return;const t=e.targetTouches,p=centre(t),dx=p.x-g.p.x,dy=p.y-g.p.y,d=spread(t);
+  const tx=p.x-g.start.x,ty=p.y-g.start.y;
+  if(Math.hypot(tx,ty)>8||Math.abs(d-g.d0)>12)g.moved=true;
+  if(t.length===g.max&&g.moved){
+    if(g.max===1){
+      if(g.canDrag&&!g.drag){g.drag=true;send({t:'button',b:'left',down:true})}
+      const s=+$('#speed').value*(1+Math.min(Math.hypot(dx,dy)/25,1));
+      g.ax+=dx*s;g.ay+=dy*s;const x=Math.trunc(g.ax),y=Math.trunc(g.ay);
+      if(x||y){send({t:'move',x,y});g.ax-=x;g.ay-=y}
+    }else if(g.max===2){
+      if(!g.mode)g.mode=Math.abs(d-g.d0)>Math.hypot(tx,ty)*1.5?'zoom':'scroll';
+      if(g.mode==='zoom'){g.z+=(d-g.d)/40;const y=Math.trunc(g.z);if(y){send({t:'zoom',y});g.z-=y}}
+      else{g.sx-=dx/22;g.sy+=dy/22;const x=Math.trunc(g.sx),y=Math.trunc(g.sy);
+        if(x||y){send({t:'scroll',x,y});g.sx-=x;g.sy-=y}}
+    }else if(g.max===3){
+      if(!g.mode&&Math.hypot(tx,ty)>40)g.mode=Math.abs(tx)>Math.abs(ty)?'switch':'vert';
+      if(g.mode==='vert'&&!g.done&&Math.abs(ty)>60){g.done=true;send({t:'key',keys:['win',ty<0?'tab':'d']});buzz()}
+      if(g.mode==='switch'){
+        if(!g.alt){g.alt=true;g.ref=g.start.x;send({t:'hold',key:'alt',down:true})}
+        while(Math.abs(p.x-g.ref)>=45){const back=p.x<g.ref;send({t:'key',keys:back?['shift','tab']:['tab']});g.ref+=back?-45:45;buzz()}
+      }
+    }
+  }
+  g.p=p;g.d=d},{passive:false});
+function end(e){e.preventDefault();if(!g)return;
+  if(e.targetTouches.length){rebase(e.targetTouches);return}
+  if(g.drag)send({t:'button',b:'left',down:false});
+  if(g.alt)send({t:'hold',key:'alt',down:false});
+  if(!g.moved&&Date.now()-g.t0<350&&e.type==='touchend'){
+    send({t:'click',b:['left','right','middle'][Math.min(g.max,3)-1]});buzz();lastTap=g.max===1?Date.now():0}
+  g=null}
+pad.addEventListener('touchend',end,{passive:false});pad.addEventListener('touchcancel',end,{passive:false});
+
+// open things
+const openIt=(target,kind)=>{if(target){send({t:'open',target,kind});buzz()}};
+$('#openurl').onclick=()=>openIt($('#url').value.trim()||'google.com','url');
+$('#url').onkeydown=e=>{if(e.key==='Enter')$('#openurl').click()};
+function appButton(box,label,target){const b=document.createElement('button');b.textContent=label;b.onclick=()=>openIt(target,'app');$(box).append(b)}
+[['Chrome','chrome'],['Edge','msedge'],['Explorer','explorer'],['Notepad','notepad'],['Calculator','calc'],['Settings','ms-settings:'],['Word','winword'],['Excel','excel'],['PowerPoint','powerpnt']].forEach(x=>appButton('#apps',...x));
+function drawSaved(){$('#saved').textContent='';store.get('apps',[]).forEach(t=>appButton('#saved',t.split(/[\\/]/).pop()||t,t))}
+drawSaved();
+$('#opentarget').onclick=()=>openIt($('#target').value.trim(),'app');
+$('#save').onclick=()=>{const v=$('#target').value.trim();if(v){store.set('apps',[...new Set([...store.get('apps',[]),v])]);drawSaved()}};
+$('#clear').onclick=()=>{store.set('apps',[]);drawSaved()};
+
+// screen view
+const frame=()=>{if(live)send({t:'frame',w:Math.round(innerWidth*devicePixelRatio*1.3)})};
+function setLive(v){if(live===v)return;live=v;$('#live').textContent=v?'Stop screen view':'Start screen view';if(v)frame()}
+$('#live').onclick=()=>setLive(!live);
+$('#rclick').onclick=()=>{right=!right;$('#rclick').textContent=right?'Tap = right click':'Tap = left click'};
+$('#screen').onclick=e=>{const r=e.target.getBoundingClientRect();if(!e.target.naturalWidth)return;
+  send({t:'tapat',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,b:right?'right':'left'});buzz()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setLive(false)});
+
+// files and power
+$('#files').onchange=async e=>{for(const f of e.target.files){const d=new FormData();d.append('file',f);$('#up').textContent='Sending '+f.name+'…';
+  try{const r=await fetch('/upload',{method:'POST',headers:{'X-Pin':pin},body:d});if(!r.ok)throw 0;$('#up').textContent='Saved to Downloads/PhoneRemote'}
+  catch(x){$('#up').textContent='Could not send '+f.name;break}}e.target.value=''};
+$$('[data-power]').forEach(b=>b.onclick=()=>{const a=b.dataset.power;if(a==='cancel'||confirm(b.textContent+'?'))send({t:'power',action:a})});
+</script></body></html>

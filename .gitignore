@@ -1,0 +1,13 @@
+# Local runtime PIN (generated automatically when the server starts)
+pin.txt
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
