@@ -1,4 +1,5 @@
-aiohttp
+flask
+flask-sock
 pynput
 mss
 Pillow
